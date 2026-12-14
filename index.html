@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AP Lang evidence flashcards</title>
+<meta name="claude:search" content="Flashcard study deck for AP English Language argument essays. Flip cards covering 15 pieces of evidence (history, science, reading, current events), what each is about, and the ideas each one proves. Filter by category or card type, shuffle, and mark cards as known. Looks like a simple Anki or Quizlet-style deck.">
+<style>
+:root{
+  --bg:#f6f5f1; --card:#ffffff; --ink:#1f1d1a; --muted:#6b675f; --line:#ddd9cf;
+  --accent:#b4501f; --accent-soft:#f6e3d8; --good:#2f6b3f; --good-soft:#dcefe0; --again:#8a3b1c;
+}
+@media (prefers-color-scheme: dark){
+  :root{--bg:#1b1a18; --card:#26241f; --ink:#f0ede6; --muted:#a8a398; --line:#3a372f;
+    --accent:#e48a58; --accent-soft:#3b2a20; --good:#7fcf92; --good-soft:#23382a; --again:#e48a58;}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:22px;margin:0 0 4px}
+.sub{color:var(--muted);margin:0 0 16px;font-size:14px}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;align-items:center}
+select,button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 12px;cursor:pointer}
+button:hover,select:hover{border-color:var(--accent)}
+button:focus-visible,select:focus-visible,.card:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.progress{display:flex;justify-content:space-between;font-size:14px;color:var(--muted);margin-bottom:6px}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-bottom:14px}
+.bar > i{display:block;height:100%;background:var(--good);width:0;transition:width .25s}
+.stage{perspective:1400px}
+.card{display:grid;cursor:pointer;min-height:320px;position:relative;transform-style:preserve-3d;transition:transform .45s;outline:none}
+.card.flipped{transform:rotateY(180deg)}
+.face{grid-area:1/1;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 24px;
+  backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;min-width:0}
+.back{transform:rotateY(180deg)}
+.tag{display:inline-block;align-self:flex-start;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;
+  color:var(--accent);background:var(--accent-soft);padding:3px 9px;border-radius:99px}
+.cat{font-size:13px;color:var(--muted);margin-top:8px}
+.q{flex:1;display:flex;flex-direction:column;justify-content:center;font-size:24px;line-height:1.3;font-weight:600;padding:18px 0}
+.q small{display:block;font-size:15px;font-weight:400;color:var(--muted);margin-top:10px}
+.hint{font-size:13px;color:var(--muted);text-align:center}
+.a{flex:1;padding:14px 0 6px;font-size:16.5px}
+.a p{margin:0 0 10px}
+.a .lbl{font-weight:700;color:var(--accent)}
+.a ul{margin:0;padding-left:20px}
+.a li{margin-bottom:4px}
+.rate{display:flex;gap:8px;margin-top:14px}
+.rate button{flex:1;padding:12px;font-weight:600}
+.rate .again{border-color:var(--again);color:var(--again)}
+.rate .got{border-color:var(--good);color:var(--good)}
+.nav{display:flex;gap:8px;margin-top:10px;justify-content:space-between;align-items:center}
+.nav span{font-size:14px;color:var(--muted)}
+.keys{margin-top:18px;font-size:13px;color:var(--muted)}
+.done{text-align:center;padding:50px 20px;background:var(--card);border:1px solid var(--line);border-radius:14px}
+.done h2{margin:0 0 8px}
+@media (max-width:520px){.q{font-size:21px}.face{padding:18px}}
+@media (prefers-reduced-motion:reduce){.card{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>AP Lang evidence flashcards</h1>
+  <p class="sub">15 topics with three cards each (story, facts, ideas), plus five idea-group cards. Say the answer out loud before you flip.</p>
+
+  <div class="controls">
+    <select id="fcat" aria-label="Category"></select>
+    <select id="ftype" aria-label="Card type"></select>
+    <select id="fstat" aria-label="Status">
+      <option value="all">All cards</option>
+      <option value="todo">Not yet known</option>
+      <option value="known">Known</option>
+    </select>
+    <button id="shuf">Shuffle</button>
+    <button id="reset">Reset progress</button>
+  </div>
+
+  <div class="progress"><span id="pos"></span><span id="known"></span></div>
+  <div class="bar"><i id="barfill"></i></div>
+
+  <div id="main"></div>
+
+  <div class="keys">Keys: Space or Enter flips · ← → moves · 1 = study again · 2 = got it</div>
+</div>
+
+<script>
+const ENTRIES = [
+{n:"Jenner and Pasteur: vaccines", c:"Science",
+ facts:"1796: Edward Jenner infects 8-year-old James Phipps with cowpox (from milkmaid Sarah Nelmes), then shows he resists smallpox. 1885: Louis Pasteur gives the first rabies vaccine to 9-year-old Joseph Meister, who survives.",
+ ideas:"curiosity, risk, progress built on past work, questioning",
+ o:"ethics vs. progress, ordinary observation leading to discovery, courage under uncertainty, science earning public trust",
+ story:"In the 1700s smallpox killed roughly 3 in 10 people it infected. Jenner, a country doctor, noticed that milkmaids who had caught mild cowpox seemed never to catch smallpox. He tested the idea on Phipps, who stayed healthy. By today's ethics an 8-year-old cannot give informed consent. Pasteur applied the same logic to rabies; Meister, bitten by a rabid dog, was likely doomed anyway, which is part of why Pasteur risked it. 'Vaccine' comes from vacca, Latin for cow. Smallpox was declared eradicated in 1980."},
+{n:"Rosa Parks and the Montgomery Bus Boycott", c:"History",
+ facts:"Dec 1, 1955: Parks refuses to give up her seat. Boycott lasts 381 days. March 1955: 15-year-old Claudette Colvin did the same, but leaders didn't build a campaign around her. Nov 1956: Supreme Court upholds Browder v. Gayle, ending bus segregation.",
+ ideas:"disobedience, collective action, strategy, whose voice gets heard",
+ o:"planning vs. spontaneity (the myth vs. reality), economic power, nonviolence, unsung people, law vs. justice",
+ story:"In Montgomery, city law required Black riders to give up seats to white riders. Parks was secretary of the local NAACP chapter, so her arrest was not the act of a random tired stranger (the common myth). The Women's Political Council had a boycott ready and printed leaflets overnight; the Montgomery Improvement Association formed, led by 26-year-old Martin Luther King Jr. Boycotters carpooled and walked for over a year, and the bus company lost most of its income."},
+{n:"Galileo and the Church", c:"History",
+ facts:"1610: Starry Messenger reports moons orbiting Jupiter. 1633: Inquisition convicts him; house arrest until his death in 1642. 1992: Pope John Paul II acknowledges the Church's error.",
+ ideas:"independent thought, authority vs. evidence, the cost of being right too early",
+ o:"science vs. authority, truth vs. personal safety, free speech, institutions resisting change",
+ story:"In 1543 Copernicus proposed that Earth orbits the Sun. Galileo's telescope showed four moons circling Jupiter in January 1610. In 1616 the Church warned him off teaching it. He published Dialogue Concerning the Two Chief World Systems in 1632 anyway, and in 1633 he was tried and forced to renounce his view. 'And yet it moves' is probably a legend, so don't quote it as fact."},
+{n:"Shackleton's Endurance expedition", c:"History",
+ facts:"Jan 1915: pack ice traps the Endurance in the Weddell Sea; it sinks that November. 1916: Shackleton sails the lifeboat James Caird about 800 miles to South Georgia. All 28 men survive. 2022: wreck found about 3,000 meters down.",
+ ideas:"leadership, hope under pressure, exploration, adapting the goal",
+ o:"teamwork, failure redefined as success, perseverance, morale and shared purpose",
+ story:"The 1914 expedition aimed to be first to cross Antarctica on foot. The ship was trapped before landing, and the crew lived on drifting ice for months after it was crushed. They reached Elephant Island by lifeboat in April 1916. Shackleton and five men then sailed 800 miles in a roughly 22-foot boat and crossed unmapped mountains to a whaling station. He returned for the rest, and all survived. The mission failed, but the rescue became the story."},
+{n:"Thoreau, Gandhi, and King", c:"History",
+ facts:"July 1846: Thoreau spends one night in jail for refusing a tax; writes 'Civil Disobedience' (1849). 1930: Gandhi's Salt March, 240 miles in 24 days. 1958: King credits Thoreau in Stride Toward Freedom.",
+ ideas:"disobedience, ideas that travel, progress built on past work",
+ o:"conscience vs. law, ideas that outlive authors, effectiveness of nonviolence, the cost of dissent",
+ story:"Thoreau refused a poll tax because he would not support slavery or the Mexican-American War, and spent one night in jail (a relative paid the tax). His essay argued that individuals must follow conscience over unjust law. Gandhi read it and developed satyagraha, nonviolent resistance; his 1930 Salt March challenged Britain's salt tax. King said Thoreau's essay shaped the Montgomery boycott. The chain of influence is the point."},
+{n:"Ignaz Semmelweis and handwashing", c:"Science",
+ facts:"1847, Vienna General Hospital: Semmelweis has doctors wash with chlorinated lime. Deaths from childbed fever on his ward fall from about 18% to about 2% within months. Colleagues reject him; he dies in an asylum in 1865. The 'Semmelweis reflex' names rejecting evidence that contradicts belief.",
+ ideas:"being right isn't enough, persuasion, resistance to change, ego",
+ o:"how to deliver unwelcome news, evidence vs. tradition, being right too early, the human cost of progress",
+ story:"Vienna General had two maternity clinics. Far more mothers died in the doctors' clinic than in the midwives' clinic. Semmelweis worked out that doctors carried something from autopsies to delivery rooms on their hands. Deaths dropped after handwashing. Germ theory did not yet exist, and doctors were insulted at being told they had caused deaths. He grew bitter, wrote angry open letters, lost his posts, and died in 1865. Lister and Pasteur later proved him right."},
+{n:"The Stockdale Paradox", c:"Outside knowledge",
+ facts:"Navy pilot James Stockdale: prisoner of war in Hanoi for about 7.5 years (1965-1973). Told Jim Collins (Good to Great, 2001) that the prisoners who didn't make it were the optimists who expected release 'by Christmas.' Rule: keep faith you will prevail while confronting the brutal facts.",
+ ideas:"optimism vs. realism, endurance, hope with discipline",
+ o:"false hope, leadership under pressure, honesty with yourself, resilience",
+ story:"Stockdale was shot down over North Vietnam in 1965 and held in the 'Hanoi Hilton,' where he was tortured and spent years in solitary confinement. He organized fellow prisoners, helped set up a tap code, and later received the Medal of Honor. The prisoners who died first kept saying they'd be out by Christmas, then Easter, then Thanksgiving, until their hearts broke. Hope without realism is a trap. Collins named this the Stockdale Paradox."},
+{n:"Lottery winners and hedonic adaptation", c:"Science",
+ facts:"1978: Brickman, Coates, and Janoff-Bulman find 22 major lottery winners are no happier than a control group and enjoy everyday pleasures less. 2003: Van Boven and Gilovich find experiences make people happier than material purchases.",
+ ideas:"what we value, possessions, happiness, wanting vs. having",
+ o:"materialism vs. meaning, expectations shaping happiness, social comparison, gratitude",
+ story:"The 1978 study compared 22 lottery winners, a control group, and people paralyzed in accidents. This is hedonic adaptation: we get used to new circumstances, good or bad. Caution: a larger 2020 Swedish lottery study found winners' life satisfaction did rise lastingly, so use this evidence for 'money isn't everything,' not 'money doesn't matter.'"},
+{n:"Kodak and the digital camera", c:"Science",
+ facts:"1975: Kodak engineer Steve Sasson builds the first digital camera: 8 pounds, 0.01 megapixels, 23 seconds to save one image. Kodak, protecting its film business, holds back. Jan 2012: Kodak files for bankruptcy.",
+ ideas:"fear of change, ignoring inside voices, creativity needs support",
+ o:"innovation vs. protecting the status quo, hindsight, adaptation, how technology changes what we value",
+ story:"George Eastman made Kodak a giant by selling film and cameras to ordinary people. In 1975 Sasson built a digital camera that recorded to cassette tape. According to Sasson, managers doubted it, since digital threatened the film business that made most of Kodak's profit. Kodak did later sell digital cameras, but moved slowly while Fujifilm adapted. The failure was moving too slowly, not ignoring the technology."},
+{n:"The Diary of Anne Frank", c:"Reading",
+ facts:"June 12, 1942: Anne gets a diary for her 13th birthday. Two years hiding in Amsterdam. Aug 4, 1944: family arrested. Dies at Bergen-Belsen in early 1945. 1947: her father publishes the diary; now translated into more than 70 languages.",
+ ideas:"documenting a life, individual voice, memory as proof 'we were here'",
+ o:"writing as resistance, a young person's voice, who tells history, ordinary life inside extraordinary events",
+ story:"The Franks, German Jews, moved to Amsterdam in 1933-34 to escape the Nazis. After Germany occupied the Netherlands they hid with four others in the 'Secret Annex' from July 1942. Anne wrote to an imaginary friend, 'Kitty,' and later rewrote parts hoping to publish after the war. Someone betrayed the hiding place in 1944. Only her father, Otto, survived. Miep Gies had saved the diary, and Otto published it."},
+{n:"Rachel Carson's Silent Spring", c:"Reading",
+ facts:"1962: book opens with 'A Fable for Tomorrow,' a town where no birds sing because of pesticides. Chemical companies attack Carson personally. 1972: the EPA bans DDT for agricultural use.",
+ ideas:"persuasion through fear, one voice changing policy, science and public opinion",
+ o:"science communication, fear used honestly vs. manipulatively, sexism in critics' attacks, the cost of speaking up",
+ story:"Carson was a marine biologist and bestselling nature writer. Silent Spring documented how pesticides like DDT build up in food chains and kill birds. Companies called her hysterical and threatened legal action while she battled breast cancer; she died in 1964. President Kennedy's science advisers largely backed her. The book is credited with helping start the modern environmental movement, including the EPA in 1970."},
+{n:"The Wright brothers", c:"Reading",
+ facts:"Dec 17, 1903, Kitty Hawk: Orville flies 120 feet in 12 seconds; Wilbur's best flight that day lasts 59 seconds. Nine days earlier, Samuel Langley's government-funded Aerodrome ($50,000 from the War Department) crashed into the Potomac.",
+ ideas:"creativity, persistence, outsiders vs. experts",
+ o:"persistence through failure, testing assumptions yourself, learning by doing, how doubt follows breakthroughs",
+ story:"Wilbur and Orville ran a bicycle shop in Dayton, Ohio, with no college degrees. After finding published lift data was wrong, they built their own wind tunnel in 1901 and tested hundreds of wing shapes. Their breakthrough was control: they warped the wings to steer. Langley's Aerodrome failed on December 8, 1903. Few believed the Wrights' claims for years, and Europeans did not see them fly until 1908."},
+{n:"Malala Yousafzai", c:"Current events",
+ facts:"At 11, blogs for BBC Urdu as 'Gul Makai' about Taliban bans on girls' schooling. Oct 9, 2012: shot on her school bus. 2014, age 17: youngest Nobel Peace Prize winner.",
+ ideas:"individual voice, courage, education, documenting life under threat",
+ o:"education as power, youth activism, writing as a weapon, silencing and its failure",
+ story:"Malala grew up in Pakistan's Swat Valley, where her father ran a girls' school. In 2009, when the Taliban banned girls from school, she wrote an anonymous BBC blog; she was later identified. In 2012 a gunman shot her in the head. She was flown to Britain, recovered, and gave a UN speech on her 16th birthday in 2013. She shared the 2014 Nobel with Kailash Satyarthi and founded the Malala Fund."},
+{n:"Wikipedia", c:"Current events",
+ facts:"Launched Jan 15, 2001, letting anyone edit. Expert-reviewed predecessor Nupedia finished only a few dozen articles before closing in 2003. English Wikipedia passed 6 million articles in Jan 2020.",
+ ideas:"community of voices, collaboration, trust vs. expertise",
+ o:"crowds vs. individuals, the internet's effect on knowledge, rules in communities, volunteerism",
+ story:"Jimmy Wales and Larry Sanger started Nupedia, written by credentialed experts with a slow seven-step review. It produced very few articles, so they launched Wikipedia as an open version. A 2005 Nature review of 42 science articles found Wikipedia only slightly less accurate than Britannica. Weaknesses remain, such as uneven coverage and a mostly male editor base. It is now the largest encyclopedia in history, built by volunteers."},
+{n:"Simone Biles at Tokyo and Paris", c:"Current events",
+ facts:"July 2021, Tokyo: withdraws from the team final, citing 'the twisties,' a loss of air awareness. Critics call it quitting. Paris 2024: gold in team, all-around, and vault, plus silver on floor.",
+ ideas:"mental health, ignoring critics, presence, resilience",
+ o:"knowing your limits, comebacks, pressure on young athletes, what counts as courage",
+ story:"Biles is the most decorated gymnast in history. At Tokyo she stopped competing after a shaky vault in the team final, explaining that she had the 'twisties,' a dangerous mental block in which gymnasts lose track of their position in the air. Some critics called her a quitter; many athletes and doctors defended her. She returned for a bronze on beam, and in Paris she won three golds and a silver. Osaka also stepped away for her mental health in 2021."}
+];
+
+const SUMMARY = ["Two scientists who created the first vaccines. Jenner used cowpox to protect people from smallpox; Pasteur later made a rabies vaccine.", "A 1955 bus protest in Montgomery, Alabama. Rosa Parks refused to give up her seat, and Black residents boycotted the city's buses for over a year until bus segregation ended.", "An Italian astronomer who used a telescope to show that Earth is not the center of the universe, and was punished by the Catholic Church for saying so.", "An explorer whose ship was crushed by Antarctic ice in 1915. He got all 28 of his men home alive after nearly two years.", "A chain of three thinkers on refusing unjust laws peacefully: Thoreau wrote about it, Gandhi used it against British rule in India, and King used it in the U.S. civil rights movement.", "A Hungarian doctor who found in 1847 that handwashing saved mothers' lives, but was ignored by other doctors because he couldn't explain why it worked.", "A principle from a Vietnam War prisoner: keep faith that you will get through, but face the harsh facts of your situation instead of hoping for easy rescue.", "Research showing that big windfalls don't make people lastingly happier, because we adjust to new circumstances. Experiences tend to beat possessions.", "The company that invented the digital camera in 1975 but protected its film business, and went bankrupt in 2012.", "A Jewish teenager's diary, written while hiding from the Nazis in Amsterdam. Published after the war, it became one of the best-known firsthand accounts of the Holocaust.", "A 1962 book showing that pesticides like DDT were killing wildlife. It helped launch the environmental movement and led to a DDT ban.", "Two bicycle makers from Ohio who built and flew the first powered airplane in 1903 after testing their own wing designs.", "A Pakistani girl who spoke out for girls' education, was shot by the Taliban at 15, survived, and won the Nobel Peace Prize at 17.", "A free online encyclopedia that anyone can edit, built by volunteers instead of experts.", "An Olympic gymnast who withdrew from the 2021 team final to protect her mental health and safety, then won more medals at Paris 2024."];
+
+const THEMES = [
+ ["Independence vs. the group","Should you trust your own judgment or the crowd's?","Parks, Galileo, Thoreau-Gandhi-King, Semmelweis, Kodak, Wright brothers, Malala, Wikipedia, Biles"],
+ ["Change and progress","What drives progress: rule-breaking, risk, curiosity, creativity?","Jenner and Pasteur, Parks, Galileo, Shackleton, Thoreau-Gandhi-King, Semmelweis, Kodak, Carson, Wright brothers"],
+ ["What we value","What actually makes life worth living, and what is overrated?","Lottery winners, Anne Frank, Malala, Biles"],
+ ["Communication and persuasion","How do words work on people: fear, politeness, many voices?","Parks, Thoreau-Gandhi-King, Semmelweis, Carson, Malala, Wikipedia"],
+ ["Mindset under pressure","How should we face hardship: hope, realism, presence?","Shackleton, Stockdale, Lottery winners, Anne Frank, Biles"]
+];
+
+const CARDS = [];
+ENTRIES.forEach((e,i)=>{
+  const id = "e"+i;
+  CARDS.push({id:id+"s", type:"Story", cat:e.c, q:e.n, hint:"What is this, and what happened?", a:[["In short: ",SUMMARY[i]],["The story: ",e.story]]});
+  CARDS.push({id:id+"f", type:"Facts", cat:e.c, q:e.n, hint:"Recall the names, dates, and numbers", a:[["",e.facts]]});
+  CARDS.push({id:id+"i", type:"Ideas", cat:e.c, q:e.n, hint:"Which ideas could you use this to argue?", a:[["Core ideas: ",e.ideas],["Also fits: ",e.o]]});
+});
+THEMES.forEach((t,i)=>CARDS.push({id:"t"+i, type:"Theme", cat:"Idea groups", q:t[0], hint:t[1]+" Name the topics that fit.", a:[["",t[2]]]}));
+
+const KEY = "aplang-flashcards-known-v1";
+let known = {};
+try { known = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch(e) { known = {}; }
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(known)); } catch(e) {} }
+
+const $ = id => document.getElementById(id);
+const cats = ["All categories", ...Array.from(new Set(CARDS.map(c=>c.cat)))];
+const types = ["All card types","Story","Facts","Ideas","Theme"];
+$("fcat").innerHTML = cats.map(c=>`<option>${c}</option>`).join("");
+$("ftype").innerHTML = types.map(c=>`<option>${c}</option>`).join("");
+
+let deck = [], idx = 0, flipped = false, order = null;
+
+function buildDeck(keepOrder){
+  const fc = $("fcat").value, ft = $("ftype").value, fs = $("fstat").value;
+  let d = CARDS.filter(c =>
+    (fc==="All categories" || c.cat===fc) &&
+    (ft==="All card types" || c.type===ft) &&
+    (fs==="all" || (fs==="known") === !!known[c.id]));
+  if (order) d.sort((a,b)=>order[a.id]-order[b.id]);
+  deck = d; if (!keepOrder) idx = 0; if (idx >= deck.length) idx = Math.max(0, deck.length-1);
+  flipped = false; render();
+}
+
+function el(tag, cls, text){ const n=document.createElement(tag); if(cls) n.className=cls; if(text!=null) n.textContent=text; return n; }
+
+function render(){
+  const total = CARDS.length, nk = CARDS.filter(c=>known[c.id]).length;
+  $("known").textContent = nk + " of " + total + " known";
+  $("barfill").style.width = (100*nk/total)+"%";
+  const main = $("main"); main.textContent = "";
+  if (!deck.length){
+    const d = el("div","done"); d.append(el("h2",null,"No cards here"), el("p",null,"Change the filters, or reset your progress."));
+    main.append(d); $("pos").textContent = "0 cards"; return;
+  }
+  const c = deck[idx];
+  $("pos").textContent = "Card " + (idx+1) + " of " + deck.length;
+
+  const stage = el("div","stage");
+  const card = el("div","card"+(flipped?" flipped":"")); card.tabIndex = 0;
+  card.setAttribute("role","button"); card.setAttribute("aria-label","Flashcard: "+c.q+". Press to flip.");
+
+  const front = el("div","face front");
+  front.append(el("span","tag",c.type));
+  front.append(el("div","cat",c.cat));
+  const q = el("div","q"); q.append(document.createTextNode(c.q)); q.append(el("small",null,c.hint));
+  front.append(q, el("div","hint","Tap the card to flip"));
+
+  const back = el("div","face back");
+  back.append(el("span","tag",c.type));
+  back.append(el("div","cat",c.q));
+  const a = el("div","a");
+  c.a.forEach(([lbl,txt])=>{ const p = el("p"); if(lbl) p.append(el("span","lbl",lbl)); p.append(document.createTextNode(txt)); a.append(p); });
+  back.append(a, el("div","hint","Tap the card to flip back"));
+
+  card.append(front, back);
+  card.addEventListener("click", flip);
+  stage.append(card); main.append(stage);
+
+  const rate = el("div","rate");
+  const b1 = el("button","again","Study again (1)"); const b2 = el("button","got","Got it (2)");
+  b1.onclick = ()=>mark(false); b2.onclick = ()=>mark(true);
+  if (known[c.id]) b2.textContent = "Got it (2) ✓";
+  rate.append(b1,b2); main.append(rate);
+
+  const nav = el("div","nav");
+  const pv = el("button",null,"← Previous"), nx = el("button",null,"Next →");
+  pv.onclick = ()=>go(-1); nx.onclick = ()=>go(1);
+  nav.append(pv, el("span",null, known[c.id] ? "Marked as known" : "Not yet known"), nx);
+  main.append(nav);
+}
+
+function flip(){ flipped = !flipped; const c = document.querySelector(".card"); if(c) c.classList.toggle("flipped", flipped); }
+function go(d){ if(!deck.length) return; idx = (idx + d + deck.length) % deck.length; flipped = false; render(); }
+function mark(ok){
+  const c = deck[idx]; if(!c) return;
+  if (ok) known[c.id] = 1; else delete known[c.id];
+  save();
+  const fs = $("fstat").value;
+  if ((fs==="todo" && ok) || (fs==="known" && !ok)) { buildDeck(true); } else { go(1); }
+}
+
+["fcat","ftype","fstat"].forEach(id => $(id).addEventListener("change", ()=>buildDeck(false)));
+$("shuf").onclick = ()=>{
+  const ids = CARDS.map(c=>c.id); for(let i=ids.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [ids[i],ids[j]]=[ids[j],ids[i]]; }
+  order = {}; ids.forEach((id,i)=>order[id]=i); buildDeck(false);
+};
+$("reset").onclick = ()=>{ known = {}; save(); buildDeck(false); };
+document.addEventListener("keydown", e=>{
+  if (e.target.tagName==="SELECT") return;
+  if (e.key===" " || e.key==="Enter"){ if(e.target.tagName==="BUTTON") return; e.preventDefault(); flip(); }
+  else if (e.key==="ArrowRight") go(1);
+  else if (e.key==="ArrowLeft") go(-1);
+  else if (e.key==="1") mark(false);
+  else if (e.key==="2") mark(true);
+});
+buildDeck(false);
+</script>
+</body>
+</html>
